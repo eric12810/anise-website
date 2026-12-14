@@ -42,7 +42,10 @@
 .payment-return-message{margin:0;padding:12px 14px;background:#f5f8ef;border:1px solid #dce6d2;color:#566a4d;font:13px/1.5 var(--sans)}
 .payment-main #checkout-status{margin:0;font-size:13px;line-height:1.5}
 .payment-main button[type=submit]{width:100%;padding:17px 20px;text-align:left;text-transform:uppercase;letter-spacing:.13em;font:600 13px var(--sans);cursor:pointer}
-.details-summary #checkout-fulfilment{margin:0 0 12px;color:#796d62;font:13px/1.5 var(--serif)}
+.details-summary #checkout-fulfilment{margin:0 0 12px}
+.details-summary .details-order-type{display:block;margin:0 0 8px;color:#302522;font:400 24px/1.2 var(--sans)}
+.details-summary .details-collection-address{display:block;color:#796d62;font:13px/1.5 var(--serif)}
+.payment-main .checkout-review h3{line-height:1.35;text-wrap:balance}
 .details-summary .checkout-summary-row{font-size:14px}
 .details-summary .checkout-summary-row:last-child{border-bottom:0}
 .details-summary .checkout-total{margin:20px 0 0;padding-top:16px;border-top:1px solid #e3dbcf}
