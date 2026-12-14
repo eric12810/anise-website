@@ -8,6 +8,7 @@ async function scenario(responses, options = {}) {
   const calls = [], redirects = [];
   const pending = options.missing ? null : {requestId: token, data: {name:'Test', requestId:'wrong'}};
   vm.runInNewContext(source, {
+    window: {AnisePos: {api: 'http://127.0.0.1:5000'}},
     document: {querySelector: x => elements[x]},
     location: {hash: options.invalid ? '#invalid' : '#' + token, assign: x => redirects.push(x)},
     sessionStorage: {getItem: () => {if(options.storageError) throw new Error(); return JSON.stringify(pending);}},
