@@ -36,7 +36,7 @@ function restoreBasket(saved, categories) {
   selected.clear();
   entries.forEach((item, key) => selected.set(key, item));
   document.querySelectorAll('.fulfilment button').forEach(button => {
-    const active = button.textContent.trim() === (saved?.orderType || 'Collection');
+    const active = button.textContent.trim() === (saved?.orderType || 'Delivery');
     button.classList.toggle('selected', active);
     button.setAttribute('aria-pressed', String(active));
   });
@@ -620,16 +620,16 @@ function refreshDetailsSummary() {
 }
 let detailsOrderType = null;
 function setDetailsOrderType() {
-  const delivery = document.querySelector('.fulfilment button.selected').textContent.trim() === 'Delivery';
-  const orderType = delivery ? 'Delivery' : 'Collection';
+  const selectedOrderType = orderType();
+  const delivery = selectedOrderType === 'Delivery';
   checkoutDelivery.hidden = !delivery;
   checkoutDelivery.querySelector('#checkout-address-line1').required = delivery;
   checkoutDelivery.querySelector('#checkout-postcode').required = delivery;
   const fulfilmentSummary = document.querySelector('#checkout-fulfilment');
-  fulfilmentSummary.hidden = delivery;
-  fulfilmentSummary.textContent = delivery ? '' : 'Collection · 1 Kent House, Ferdinand Street, London NW1 8ET';
-  if (detailsOrderType !== orderType) clearDeliveryQuote();
-  detailsOrderType = orderType;
+  fulfilmentSummary.replaceChildren(element('strong', selectedOrderType, 'details-order-type'));
+  if (!delivery) fulfilmentSummary.append(element('span', '1 Kent House, Ferdinand Street, London NW1 8ET', 'details-collection-address'));
+  if (detailsOrderType !== selectedOrderType) clearDeliveryQuote();
+  detailsOrderType = selectedOrderType;
   refreshDetailsSummary();
   if (delivery) scheduleDeliveryCheck();
 }
@@ -663,6 +663,7 @@ function showDetails(updateHistory = true) {
   detailsTitle.focus();
 }
 function showPayment(updateHistory = true) {
+  document.querySelector('#checkout-review-title').textContent = `Review before placing your ${orderType().toLowerCase()} order`;
   const address = [checkoutForm.elements.addressLine1.value.trim(), checkoutForm.elements.addressLine2.value.trim(), checkoutForm.elements.postcode.value.trim()].filter(Boolean).join(', ');
   const customerRow = (label, value) => {
     const row = element('div', null, 'payment-customer-row');
@@ -1060,7 +1061,7 @@ checkoutForm.addEventListener('submit', async event => {
   if (deliveryRequiresApproval && !checkoutDelivery.hidden && !document.querySelector('#outside-radius-acknowledgement').checked) { showCheckoutError('Please confirm you understand we may decline this delivery order.'); document.querySelector('#outside-radius-acknowledgement').focus(); return; }
   const data = {
     outsideRadiusAcknowledged: !checkoutDelivery.hidden && deliveryRequiresApproval && document.querySelector('#outside-radius-acknowledgement').checked,
-    orderType: checkoutDelivery.hidden ? 'Collection' : 'Delivery',
+    orderType: orderType(),
     expectedTotal: promoTotal([...selected.values()].reduce((sum, item) => sum + item.quantity * item.price, 0), checkoutDelivery.hidden ? 0 : confirmedDeliveryFee),
     promoCode: appliedPromo?.code || null,
     name: checkoutForm.elements.name.value.trim(), phone: checkoutForm.elements.phone.value.trim(), email: checkoutForm.elements.email.value.trim(),
